@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | SAMS</title>
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <h1 class="logo">SAMS</h1>
+      <h2>Welcome Back</h2>
+      <p>Please login to your account</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+
+        <button type="submit" class="btn-login">Login</button>
+      </form>
+
+      {% if form.errors %}
+        <div class="error-box">
+          <p>Invalid username or password. Try again.</p>
+        </div>
+      {% endif %}
+
+      <p class="footer-text">© {{ year }} SAMS. All rights reserved.</p>
+    </div>
+  </div>
+</body>
+</html>
+
+

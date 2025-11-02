@@ -1,0 +1,115 @@
+{% extends 'accounts/base_dashboard.html' %}
+{% block header %}🏫 Manage Classes{% endblock %}
+{% block content %}
+
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #f4f6fb;
+  }
+
+  .dashboard-container {
+    padding: 20px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    animation: fadeIn 0.5s ease-in-out;
+  }
+
+  .page-title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 1.8rem;
+    color: #2c3e50;
+    letter-spacing: 0.5px;
+  }
+
+  /* Grid Layout */
+  .class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  /* Class Card */
+  .class-card {
+    background: linear-gradient(135deg, #4e73df, #224abe);
+    color: #fff;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .class-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  }
+
+  /* Accent Circle */
+  .class-card::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 100px;
+    height: 100px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    z-index: 0;
+  }
+
+  .class-info {
+    position: relative;
+    z-index: 1;
+  }
+
+  .class-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .class-level {
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+
+  /* Empty state */
+  .empty-msg {
+    text-align: center;
+    font-weight: bold;
+    color: #888;
+    padding: 40px 0;
+  }
+
+  /* Fade-in animation */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<div class="dashboard-container">
+  <h2 class="page-title">📚 Class List</h2>
+
+  {% if classes %}
+    <div class="class-grid">
+      {% for cls in classes %}
+        <div class="class-card">
+          <div class="class-info">
+            <div class="class-name">{{ cls.name }}</div>
+            <div class="class-level">Level: {{ cls.level }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-msg">⚠️ No classes have been created yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

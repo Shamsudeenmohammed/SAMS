@@ -1,0 +1,9 @@
+{% comment %} {% extends 'base.html' %}
+{% block content %}
+<h2>Start Attendance Session</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Start Session</button>
+</form>
+{% endblock %} {% endcomment %}

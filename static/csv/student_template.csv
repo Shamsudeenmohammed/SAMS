@@ -1,0 +1,4 @@
+student_id,first_name,last_name,email,level,department
+S001,John,Doe,john@example.com,L100,Computer Science
+S002,Jane,Smith,jane@example.com,L200,Business
+S003,Ali,Khan,,L100,Engineering

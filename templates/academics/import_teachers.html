@@ -1,0 +1,43 @@
+{% extends 'accounts/base_dashboard.html' %}
+{% load static %}
+
+{% block header %}📥 Import Teachers{% endblock %}
+
+{% block content %}
+<div class="import-students-container">
+  <h2 class="page-title">📥 Import / Export Teachers</h2>
+
+  <!-- Download Template CSV -->
+  <div class="download-template">
+    <a href="{% url 'download_teacher_csv_template' %}" class="btn-template">
+      📑 Download CSV Template
+    </a>
+  </div>
+
+  <!-- Upload CSV Form -->
+  <form method="post" enctype="multipart/form-data" class="import-form">
+    {% csrf_token %}
+    <label for="csv_file" class="file-label">Choose CSV File</label>
+    <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+    <button type="submit" class="btn-upload">⬆️ Upload CSV</button>
+  </form>
+
+  <div class="divider"></div>
+
+  <!-- Export Teachers -->
+  <a href="{% url 'export_teachers' %}" class="btn-download">
+    ⬇️ Export Current Teachers
+  </a>
+
+  <!-- Messages -->
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+
+{% include "academics/import_style.html" %}
+{% endblock %}

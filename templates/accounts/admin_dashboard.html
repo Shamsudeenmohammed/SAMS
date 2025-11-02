@@ -1,0 +1,188 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block header %}📊 Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+  <!-- Summary Cards -->
+  <div class="card-grid">
+    <div class="card"><h3>👩‍🎓 Students</h3><p>{{ total_students }}</p></div>
+    <div class="card"><h3>👨‍🏫 Teachers</h3><p>{{ total_teachers }}</p></div>
+    <div class="card"><h3>🏫 Classes</h3><p>{{ total_classes }}</p></div>
+    <div class="card"><h3>📘 Subjects</h3><p>{{ total_subjects }}</p></div>
+    <div class="card"><h3>📅 Sessions</h3><p>{{ total_sessions }}</p></div>
+    <div class="card"><h3>📝 Records</h3><p>{{ total_records }}</p></div>
+  </div>
+
+  <!-- Attendance Overview -->
+  <div class="chart-section">
+    <h2>📈 Attendance Overview</h2>
+    <div class="chart-container">
+      <canvas id="attendanceChart" width="200" height="200"></canvas>
+      <div class="chart-center">
+        <span>{{ total_records }}</span>
+        <small>Total</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enrollment Section -->
+  <div class="enrollment-section">
+    <h2>📘 Subject Enrollments</h2>
+    <ul class="enrollment-list">
+      {% for subject in subject_enrollments %}
+        <li>
+          <span class="subject-name">{{ subject.name }}</span>
+          <span class="enrollment-count">{{ subject.enrollment_count }}</span>
+        </li>
+      {% empty %}
+        <li>No subjects with enrollments found.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+</div>
+
+<style>
+/* Container */
+.dashboard-container {
+  padding: 25px;
+  background: linear-gradient(135deg, #f7faff, #ffffff);
+  border-radius: 20px;
+}
+
+/* Card Grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 20px;
+  margin-bottom: 35px;
+}
+.card {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 16px;
+  text-align: center;
+  padding: 20px;
+  font-weight: 600;
+  color: #2c3e50;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+}
+.card h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+  color: #34495e;
+}
+.card p {
+  font-size: 22px;
+  font-weight: bold;
+  color: #2980b9;
+}
+
+/* Chart Section */
+.chart-section {
+  background: #fff;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+  margin-bottom: 30px;
+  text-align: center;
+}
+.chart-container {
+  position: relative;
+  width: 240px;
+  margin: 0 auto;
+}
+.chart-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.chart-center span {
+  font-size: 20px;
+  font-weight: bold;
+  color: #2c3e50;
+}
+.chart-center small {
+  display: block;
+  font-size: 12px;
+  color: #777;
+}
+
+/* Enrollment Section */
+.enrollment-section {
+  background: #fff;
+  padding: 20px;
+  border-radius: 18px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+.enrollment-section h2 {
+  margin-bottom: 15px;
+  font-size: 18px;
+  color: #2c3e50;
+}
+.enrollment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.enrollment-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+  font-size: 15px;
+}
+.enrollment-list li:last-child {
+  border-bottom: none;
+}
+.subject-name {
+  font-weight: 500;
+}
+.enrollment-count {
+  font-weight: bold;
+  color: #3498db;
+}
+</style>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('attendanceChart').getContext('2d');
+new Chart(ctx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Present', 'Absent', 'Late', 'Excused'],
+    datasets: [{
+      label: 'Attendance',
+      data: [
+        {{ present_count }},
+        {{ absent_count }},
+        {{ late_count }},
+        {{ excused_count }}
+      ],
+      backgroundColor: ['#2ecc71', '#e74c3c', '#f1c40f', '#3498db'],
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '70%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { usePointStyle: true }
+      }
+    }
+  }
+});
+</script>
+{% endblock %}

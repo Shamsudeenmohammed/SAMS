@@ -1,0 +1,335 @@
+{% comment %} {% extends 'accounts/base_dashboard.html' %}
+{% load static %}
+
+{% block header %}📋 Mark Attendance{% endblock %}
+
+{% block content %}
+<div class="attendance-card">
+  <h2 class="title">📋 Mark Attendance</h2>
+
+  <form id="attendance-form" method="post">
+    {% csrf_token %}
+
+    <!-- Classroom -->
+    <div class="form-group">
+      <label for="classroom">🏫 Classroom</label>
+      <select id="classroom-select" name="classroom" required>
+        <option value="">-- Select Classroom --</option>
+        {% for c in classrooms %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+        {% empty %}
+          <option disabled>No classrooms available</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Subject -->
+    <div class="form-group">
+      <label for="subject">📘 Subject</label>
+      <select id="subject-select" name="subject" required>
+        <option value="">-- Select Subject --</option>
+        {% for s in subjects %}
+          <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Date -->
+    <div class="form-group">
+      <label for="date">📅 Date</label>
+      <input type="date" name="date" value="{{ today|default_if_none:'' }}">
+    </div>
+
+    <hr class="divider">
+
+    <!-- Students -->
+    <h3 class="section-title">👩‍🎓 Students</h3>
+    <div id="students-container" class="students-container">
+      <p class="placeholder">👆 Select classroom + subject to load students...</p>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button type="submit" class="btn-submit">✅ Save Attendance</button>
+      <a href="{% url 'teacher_dashboard' %}" class="btn-cancel">⬅ Back</a>
+    </div>
+  </form>
+</div>
+
+<!-- Student Profile Modal -->
+<div id="student-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div id="student-details"></div>
+  </div>
+</div>
+
+<style>
+/* Card */
+.attendance-card {
+  background: #ffffff;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+  margin-top: 1.2rem;
+  animation: fadeIn 0.5s ease;
+}
+.title {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+/* Divider */
+.divider {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 2px dashed #dcdcdc;
+}
+
+/* Section titles */
+.section-title {
+  margin-bottom: 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #34495e;
+}
+
+/* Form groups */
+.form-group {
+  margin-bottom: 1.2rem;
+}
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #2c3e50;
+}
+.form-group select,
+.form-group input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 1rem;
+  background: #fafafa;
+  transition: all 0.2s ease;
+}
+.form-group select:focus,
+.form-group input:focus {
+  border-color: #3498db;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+}
+
+/* Students container */
+.students-container {
+  margin-top: 1rem;
+}
+.student-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  background: #f9fafc;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #ececec;
+  transition: transform 0.2s, background 0.3s;
+}
+.student-row:hover {
+  background: #f1f7ff;
+  transform: translateX(4px);
+}
+.student-row span {
+  flex: 1;
+  font-weight: 500;
+  color: #2c3e50;
+}
+.student-row a {
+  color: #2980b9;
+  font-weight: 600;
+  text-decoration: none;
+}
+.student-row a:hover {
+  text-decoration: underline;
+}
+.student-row select,
+.student-row input {
+  margin-left: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #dcdcdc;
+  font-size: 0.9rem;
+}
+.student-row input {
+  flex: 0.8;
+}
+
+/* Placeholder */
+.placeholder {
+  color: #999;
+  font-style: italic;
+}
+
+/* Actions */
+.actions {
+  margin-top: 1.8rem;
+  display: flex;
+  gap: 12px;
+}
+.btn-submit {
+  flex: 1;
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: white;
+  padding: 0.85rem 1.2rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.btn-submit:hover {
+  background: linear-gradient(135deg, #2980b9, #2471a3);
+  transform: translateY(-2px);
+}
+.btn-cancel {
+  flex: 1;
+  text-align: center;
+  background: #f5f6f7;
+  padding: 0.85rem 1.2rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2c3e50;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.btn-cancel:hover {
+  background: #eaecee;
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  padding-top: 80px;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: rgba(0,0,0,0.4);
+}
+.modal-content {
+  background: #fff;
+  margin: auto;
+  padding: 20px;
+  border-radius: 12px;
+  width: 420px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  animation: fadeIn 0.3s ease;
+}
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.close:hover {
+  color: #000;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(8px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+</style>
+
+<script>
+function loadStudents() {
+  const classroomId = document.getElementById("classroom-select").value;
+  const subjectId = document.getElementById("subject-select").value;
+  const container = document.getElementById("students-container");
+
+  if (!subjectId) {
+    container.innerHTML = "<p class='placeholder'>👆 Select subject to load students...</p>";
+    return;
+  }
+
+  // Pass classroom only if selected
+  let url = `{% url 'api_students' %}?subject_id=${subjectId}`;
+  if (classroomId) {
+    url += `&classroom_id=${classroomId}`;
+  }
+
+  fetch(url)
+    .then(response => response.json())
+    .then(data => {
+      if (data.error) {
+        container.innerHTML = `<p style="color:red;">${data.error}</p>`;
+        return;
+      }
+      if (data.students.length === 0) {
+        container.innerHTML = "<p>No students enrolled in this subject/classroom.</p>";
+        return;
+      }
+
+      let html = "";
+      data.students.forEach(student => {
+        html += `
+          <div class="student-row">
+            <span>
+              <a href="#" onclick="showStudentDetails(${student.id}); return false;">
+                ${student.name} (${student.student_id})
+              </a>
+            </span>
+            <select name="student_${student.id}">
+              <option value="PRESENT">✅ Present</option>
+              <option value="ABSENT">❌ Absent</option>
+              <option value="LATE">⏰ Late</option>
+              <option value="EXCUSED">📄 Excused</option>
+            </select>
+            <input type="text" name="comment_${student.id}" placeholder="Comment (optional)">
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    })
+    .catch(error => {
+      container.innerHTML = `<p style="color:red;">Error loading students.</p>`;
+      console.error("Error:", error);
+    });
+}
+
+document.getElementById("classroom-select").addEventListener("change", loadStudents);
+document.getElementById("subject-select").addEventListener("change", loadStudents);
+
+/* Student Modal */
+function showStudentDetails(studentId) {
+  fetch(`/api/student/${studentId}/`)
+    .then(response => response.json())
+    .then(data => {
+      const modal = document.getElementById("student-modal");
+      const details = document.getElementById("student-details");
+
+      details.innerHTML = `
+        <h3>${data.full_name}</h3>
+        <img src="${profile_pic}" alt="Profile Picture" width="120" style="border-radius:8px;">
+        <p><b>Student ID:</b> ${data.student_id}</p>
+        <p><b>Email:</b> ${data.email}</p>
+        <p><b>Level:</b> ${data.level}</p>
+      `;
+
+      modal.style.display = "block";
+    });
+}
+document.querySelector(".close").onclick = () => document.getElementById("student-modal").style.display = "none";
+window.onclick = e => { if (e.target == document.getElementById("student-modal")) document.getElementById("student-modal").style.display = "none"; }
+</script>
+
+{% endblock %} {% endcomment %}

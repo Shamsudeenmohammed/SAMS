@@ -1,0 +1,38 @@
+{% extends 'accounts/base_dashboard.html' %}
+{% block header %}➕ New Attendance Session{% endblock %}
+{% block content %}
+
+<div class="form-card">
+  <h2>➕ Create Session</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn-submit">💾 Save</button>
+  </form>
+</div>
+
+<style>
+.form-card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+.form-card form p {
+  margin-bottom: 15px;
+}
+.btn-submit {
+  margin-top: 10px;
+  padding: 10px 15px;
+  background: #3498db;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-submit:hover {
+  background: #2980b9;
+}
+</style>
+{% endblock %}

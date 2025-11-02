@@ -1,0 +1,72 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block header %}📖 My Full Attendance Records{% endblock %}
+
+{% block content %}
+<div class="attendance-container">
+  <h2>📝 All Attendance Records</h2>
+  <div class="table-wrapper">
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Subject</th>
+          <th>Status</th>
+          <th>Marked By</th>
+          <th>Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in attendance_records %}
+        <tr>
+          <td>{{ record.session.date|date:"M d, Y" }}</td>
+          <td>{{ record.session.subject.name }}</td>
+          <td>
+            <span class="status {{ record.status|lower }}">{{ record.get_status_display }}</span>
+          </td>
+          <td>
+            {% if record.marked_by %}
+              {{ record.marked_by.user.get_full_name|default:record.marked_by.user.username }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>{{ record.comment|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No attendance records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+.attendance-container {
+  background: #fff;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+.table-wrapper {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.styled-table th, .styled-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+.styled-table th {
+  background: #2c3e50;
+  color: white;
+}
+.status.present { background: #2ecc71; color: #fff; padding: 4px 8px; border-radius: 5px; }
+.status.absent { background: #e74c3c; color: #fff; padding: 4px 8px; border-radius: 5px; }
+.status.late   { background: #f1c40f; color: #fff; padding: 4px 8px; border-radius: 5px; }
+.status.excused{ background: #3498db; color: #fff; padding: 4px 8px; border-radius: 5px; }
+</style>
+{% endblock %}

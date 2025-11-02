@@ -1,0 +1,68 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block header %}🚫 Access Denied{% endblock %}
+
+{% block content %}
+<div class="not-authorized">
+  <h1>⛔ Access Restricted</h1>
+  <p>
+    Hello <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>,<br>
+    You are not assigned as a <b>Student</b> or <b>Teacher</b> in the system.
+  </p>
+  <p class="info">You will be redirected to the login page in <span id="countdown">60</span> seconds.</p>
+  <a href="{% url 'login' %}" class="btn">🔑 Back to Login</a>
+</div>
+
+<script>
+  let seconds = 60;
+  const countdown = document.getElementById("countdown");
+  const timer = setInterval(() => {
+    seconds--;
+    countdown.textContent = seconds;
+    if (seconds <= 0) {
+      clearInterval(timer);
+      window.location.href = "{% url 'login' %}";
+    }
+  }, 1000);
+</script>
+
+<style>
+.not-authorized {
+  max-width: 600px;
+  margin: 60px auto;
+  text-align: center;
+  background: #fff;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  font-family: "Segoe UI", sans-serif;
+}
+.not-authorized h1 {
+  color: #e74c3c;
+  font-size: 2rem;
+  margin-bottom: 15px;
+}
+.not-authorized p {
+  font-size: 1.1rem;
+  color: #555;
+  margin: 10px 0;
+}
+.not-authorized .info {
+  color: #3498db;
+  font-weight: bold;
+}
+.not-authorized .btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: #3498db;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.3s ease;
+}
+.not-authorized .btn:hover {
+  background: #2980b9;
+}
+</style>
+{% endblock %}

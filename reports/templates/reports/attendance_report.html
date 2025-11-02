@@ -1,0 +1,160 @@
+{% extends "accounts/base_dashboard.html" %}
+
+{% block header %}📊 Attendance Reports{% endblock %}
+
+{% block content %}
+<div class="report-container">
+  
+  <!-- 🔍 Filter Section -->
+  <div class="filter-card">
+    <h2>Filter Attendance</h2>
+    <form method="get" class="filter-form">
+      <input type="text" name="q" placeholder="🔎 Search by ID, name, or subject"
+             value="{{ request.GET.q|default:'' }}">
+
+      <select name="status">
+        <option value="">-- Status --</option>
+        <option value="PRESENT" {% if request.GET.status == "PRESENT" %}selected{% endif %}>Present</option>
+        <option value="ABSENT" {% if request.GET.status == "ABSENT" %}selected{% endif %}>Absent</option>
+        <option value="LATE" {% if request.GET.status == "LATE" %}selected{% endif %}>Late</option>
+        <option value="EXCUSED" {% if request.GET.status == "EXCUSED" %}selected{% endif %}>Excused</option>
+      </select>
+
+      <label>Date From:</label>
+      <input type="date" name="date_from" value="{{ request.GET.date_from|default:'' }}">
+      <label>Date To:</label>
+      <input type="date" name="date_to" value="{{ request.GET.date_to|default:'' }}">
+
+      <button type="submit" class="btn-filter">Apply Filters</button>
+    </form>
+  </div>
+
+  <!-- 📊 Report Table -->
+  <div class="table-wrapper">
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Session</th>
+          <th>Status</th>
+          <th>Marked By</th>
+          <th>Date</th>
+          <th>Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in attendances %}
+        <tr>
+          <td>{{ record.student.user.get_full_name }}</td>
+          <td>{{ record.session }}</td>
+          <td>
+            <span class="badge status-{{ record.status|lower }}">
+              {{ record.status }}
+            </span>
+          </td>
+          <td>{{ record.marked_by.user.get_full_name }}</td>
+          <td>{{ record.marked_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ record.comment }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="empty-row">No attendance records found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== STYLES ===================== -->
+<style>
+  .filter-card {
+    background: #fff;
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+  }
+  .filter-card h2 {
+    margin: 0 0 15px;
+    font-size: 1.2rem;
+    color: #333;
+  }
+
+  .filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .filter-form input, .filter-form select {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    flex: 1;
+    min-width: 150px;
+  }
+  .filter-form label {
+    align-self: center;
+    font-weight: 500;
+    color: #555;
+  }
+  .btn-filter {
+    background: #007bff;
+    color: #fff;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .btn-filter:hover {
+    background: #0056b3;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .report-table th, .report-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+  }
+  .report-table th {
+    background: #f9fafb;
+    font-weight: 600;
+  }
+  .report-table tbody tr:nth-child(even) {
+    background: #fafafa;
+  }
+  .report-table tbody tr:hover {
+    background: #f1f5ff;
+    transition: 0.2s;
+  }
+  .empty-row {
+    text-align: center;
+    color: #888;
+    font-style: italic;
+  }
+
+  /* Status Badges */
+  .badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .status-present { background: #28a745; }
+  .status-absent { background: #dc3545; }
+  .status-late { background: #ffc107; color: #333; }
+  .status-excused { background: #17a2b8; }
+</style>
+{% endblock %}

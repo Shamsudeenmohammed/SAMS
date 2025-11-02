@@ -1,0 +1,142 @@
+{% extends "accounts/base_dashboard.html" %}
+
+{% block header %}👨‍🏫 Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+  <!-- 🔹 Quick Action Cards -->
+  <div class="cards">
+    <a href="{% url 'create_session' %}" class="card gradient-blue">
+      <h3>➕ Create Session</h3>
+      <p>Start a new attendance session</p>
+    </a>
+
+    <a href="{% url 'session_list' %}" class="card gradient-purple">
+      <h3>✏️ Manage Sessions</h3>
+      <p>Update attendance records</p>
+    </a>
+
+    <a href="{% url 'mark_attendance' %}" class="card gradient-green">
+      <h3>📋 Mark Attendance</h3>
+      <p>Track today’s student attendance</p>
+    </a>
+
+    <a href="{% url 'teacher_view_records' %}" class="card gradient-orange">
+      <h3>📊 View Records</h3>
+      <p>Check Records & insights</p>
+    </a>
+
+    <a href="#" class="card gradient-pink">
+      <h3>📚 Assigned Classes</h3>
+      <p>See your class allocations</p>
+    </a>
+  </div>
+
+  <!-- 🔹 Recent Records -->
+  <h2 class="section-title">📌 Recent Attendance Records (Last 10)</h2>
+  <div class="table-wrapper">
+    <table class="attendance-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Classroom</th>
+          <th>Subject</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in attendance_records %}
+          <tr>
+            <td>{{ record.student.user.get_full_name }}</td>
+            <td>{{ record.session.classroom.name }}</td>
+            <td>{{ record.session.subject.name }}</td>
+            <td>{{ record.session.date }}</td>
+            <td>
+              <span class="badge status-{{ record.status|lower }}">
+                {{ record.get_status_display }}
+              </span>
+            </td>
+            <td>
+              {% if record.comment %}
+                {{ record.comment }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6">No attendance records found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 🔹 Attendance Overview Chart -->
+  <div class="chart-section">
+    <h2>📊 Attendance Overview</h2>
+    <canvas id="attendanceChart"></canvas>
+  </div>
+
+</div>
+
+<!-- ===================== STYLES ===================== -->
+<style>
+  body { font-family: 'Poppins', sans-serif; background: #f4f6fb; color: #333; }
+  .dashboard-container { padding: 20px; }
+  .section-title { margin: 40px 0 15px; font-size: 1.4rem; font-weight: 600; color: #444; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+  .card { border-radius: 14px; padding: 20px; color: #fff; text-align: center; text-decoration: none; transition: transform 0.25s, box-shadow 0.25s; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+  .gradient-blue { background: linear-gradient(135deg, #4e73df, #224abe); }
+  .gradient-purple { background: linear-gradient(135deg, #6f42c1, #563d7c); }
+  .gradient-green { background: linear-gradient(135deg, #1cc88a, #13855c); }
+  .gradient-orange { background: linear-gradient(135deg, #f6c23e, #e0a800); }
+  .gradient-pink { background: linear-gradient(135deg, #e83e8c, #be185d); }
+
+  .table-wrapper { overflow-x: auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .attendance-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .attendance-table th, .attendance-table td { padding: 12px 10px; border-bottom: 1px solid #eee; }
+  .attendance-table th { background: #f9fafc; font-weight: 600; text-transform: uppercase; font-size: 12px; }
+  .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #fff; }
+  .status-present { background: #28a745; }
+  .status-absent { background: #dc3545; }
+  .status-late { background: #ffc107; color: #222; }
+  .status-excused { background: #17a2b8; }
+
+  .chart-section { margin-top: 30px; background: #fff; border-radius: 14px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center; }
+  #attendanceChart { max-width: 400px; margin: 20px auto; }
+</style>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    const attendanceData = [{{ present|default:0 }}, {{ absent|default:0 }}, {{ late|default:0 }}, {{ excused|default:0 }}];
+
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Present', 'Absent', 'Late', 'Excused'],
+        datasets: [{
+          data: attendanceData,
+          backgroundColor: ['#28a745', '#dc3545', '#ffc107', '#17a2b8'],
+          borderColor: '#fff',
+          borderWidth: 3,
+          hoverOffset: 12
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 14 } } } }
+      }
+    });
+  });
+</script>
+{% endblock %}

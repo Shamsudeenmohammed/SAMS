@@ -1,0 +1,246 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  {% comment %} <meta name="viewport" content="width=device-width, initial-scale=1.0"> {% endcomment %}
+  <title>{% block title %}SAMS Dashboard{% endblock %}</title>
+
+  <!-- Select2 CSS & JS -->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* ===== Global Reset & Base ===== */
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      height: 100vh;
+      background: #f4f6f9;
+      color: #2c3e50;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* ===== Sidebar ===== */
+    .sidebar {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      width: 260px;
+      background: linear-gradient(135deg, #1e1e2f, #27293d);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      transition: left 0.3s ease, width 0.3s ease;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.15);
+      z-index: 1000;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; flex-grow: 1; }
+    .sidebar ul li { margin: 12px 0; }
+    .sidebar ul li a {
+      display: flex; align-items: center; gap: 12px;
+      color: #cfd8e3;
+      padding: 12px 15px;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+    .sidebar ul li a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      transform: translateX(5px);
+    }
+    .sidebar ul li a i {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Collapsed Sidebar (Desktop) */
+    .sidebar.collapsed {
+      width: 70px;
+      padding: 20px 10px;
+    }
+    .sidebar.collapsed h2,
+    .sidebar.collapsed ul li a span {
+      display: none;
+    }
+
+    /* ===== Main Content ===== */
+    .main-content {
+      margin-left: 260px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.3s ease;
+    }
+    .main-content.collapsed { margin-left: 70px; }
+
+    /* ===== Topbar ===== */
+    .topbar {
+      background: #fff;
+      padding: 15px 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar h1 { margin: 0; font-size: 20px; font-weight: 600; }
+
+    /* Toggle Button (floating on sidebar edge) */
+    .toggle-btn {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      background:none;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 0 5px 5px 0;
+      cursor: pointer;
+      font-size: 20px;
+      border: none;
+      z-index: 1100;
+    }
+
+    /* ===== Content Wrapper ===== */
+    .content { padding: 25px; flex-grow: 1; }
+
+    /* ===== Profile Header ===== */
+    .profile-header { display: flex; align-items: center; gap: 15px; }
+    .welcome-text { font-size: 15px; font-weight: 500; margin: 0; color: #333; }
+    .profile-upload-wrapper { text-align: center; }
+    .profile-pic {
+      width: 60px; height: 60px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .upload-label:hover .profile-pic {
+      transform: scale(1.07);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    .profile-upload { display: none; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 900px) {
+      .sidebar {
+        left: -220px;
+        width: 220px;
+      }
+      .sidebar.active { left: 0; }
+      .main-content { margin-left: 0; }
+      .main-content.active { margin-left: 220px; }
+      .toggle-btn { right: -40px; }
+    }
+    @media (max-width: 600px) {
+      .profile-header { flex-direction: column; gap: 8px; }
+      .profile-pic { width: 50px; height: 50px; }
+      .welcome-text { font-size: 14px; }
+    }
+
+    /* ===== Messages ===== */
+    .messages { position: fixed; top: 80px; right: 20px; z-index: 2000; }
+    .alert {  margin-bottom: 10px; padding: 12px 20px; border-radius: 8px; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .alert.success { background: #28a745; } /* Green */
+    .alert.error { background: #dc3545; }   /* Red */ 
+  </style>
+</head>
+<body>
+  {% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div class="alert {{ message.tags }}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <button class="toggle-btn" id="toggle-btn"><i class="fa-solid fa-bars"></i></button>
+    <h2>SAMS</h2>
+    <ul>
+      {% if user.role == 'ADMIN' %}
+        <li><a href="{% url 'admin_dashboard' %}"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a></li>
+        <li><a href="{% url 'admin:index' %}"><i class="fa-solid fa-cogs"></i><span>Manage System</span></a></li>
+        <li><a href="{% url 'import_students' %}"><i class="fa-solid fa-user-graduate"></i><span>📥 Import Students</span></a></li>
+        <li><a href="{% url 'import_teachers' %}"><i class="fa-solid fa-chalkboard-teacher"></i><span>📥 Import Teachers</span></a></li>
+        <li><a href="{% url 'password_change' %}"><i class="fa-solid fa-key"></i><span>🔑 Change Password</span></a></li>
+        
+        {% elif user.role == 'TEACHER' %}
+        <li><a href="{% url 'teacher_dashboard' %}"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a></li>
+        <li><a href="{% url 'session_list' %}"><i class="fa-solid fa-calendar-check"></i><span>Attendance Sessions</span></a></li>
+        <li><a href="{% url 'mark_attendance' %}"><i class="fa-solid fa-pen-to-square"></i><span>Mark Attendance</span></a></li>
+        <li><a href="{% url 'teacher_view_records' %}"><i class="fa-solid fa-chart-bar"></i><span>View Records</span></a></li>
+        <li><a href="{% url 'class_list' %}"><i class="fa-solid fa-chalkboard-teacher"></i><span>Assigned Classes</span></a></li>
+        <li><a href="{% url 'password_change' %}"><i class="fa-solid fa-cogs"></i><span>🔑 Change Password</span></a></li>
+        
+        {% elif user.role == 'STUDENT' %}
+        <li><a href="{% url 'student_dashboard' %}"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a></li>
+        <li><a href="{% url 'student_all_attendance' %}"><i class="fa-solid fa-user-check"></i><span>My Attendance</span></a></li>
+        <li><a href="{% url 'download_attendance_report' %}"><i class="fa-solid fa-download"></i><span>Download Report</span></a></li>
+        <li><a href="{% url 'password_change' %}"><i class="fa-solid fa-cogs"></i><span>🔑 Change Password</span></a></li>
+      {% endif %}
+      <li><a href="{% url 'login' %}"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="main-content">
+    <div class="topbar">
+      <h1>{% block header %}{% endblock %}</h1>
+      <div class="profile-header">
+        <p class="welcome-text">Welcome, <strong>{{ user.username }}</strong> ({{ user.role }})</p>
+        <form method="post" enctype="multipart/form-data" action="{% url 'upload_profile_pic' %}" class="profile-form">
+          {% csrf_token %}
+          <div class="profile-upload-wrapper">
+            <a href="{% url 'user_profile' user.id %}" class="profile-link">
+              <label for="profile-upload" class="upload-label">
+                {% if user.profile_pic %}
+                  <img src="{{ user.profile_pic.url }}" alt="Profile" class="profile-pic">
+                {% else %}
+                  <img src="{% static 'img/default-avatar.png' %}" alt="Default" class="profile-pic">
+                {% endif %}
+              </label>
+            </a>
+            <input id="profile-upload" type="file" name="profile_pic" class="profile-upload" onchange="this.form.submit()">
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  <!-- Toggle Script -->
+  <script>
+    const toggleBtn = document.getElementById("toggle-btn");
+    const sidebar = document.getElementById("sidebar");
+    const mainContent = document.getElementById("main-content");
+
+    toggleBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+      mainContent.classList.toggle("collapsed");
+      sidebar.classList.toggle("active");
+      mainContent.classList.toggle("active");
+    });
+  </script>
+</body>
+</html>

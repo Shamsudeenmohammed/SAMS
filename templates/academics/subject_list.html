@@ -1,0 +1,12 @@
+{% extends 'accounts/base_dashboard.html' %}
+{% block header %}Manage Subjects{% endblock %}
+{% block content %}
+  <h2>Subjects</h2>
+  <ul>
+    {% for subj in subjects %}
+      <li>{{ subj.name }} ({{ subj.code }})</li>
+    {% empty %}
+      <li>No subjects yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

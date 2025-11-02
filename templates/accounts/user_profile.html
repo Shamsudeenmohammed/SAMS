@@ -1,0 +1,79 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+{% block header %}User Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+  <div class="profile-card">
+    <div class="profile-pic-wrapper">
+      {% if profile_user.profile_pic %}
+        <img src="{{ profile_user.profile_pic.url }}" class="profile-pic-lg" alt="Profile">
+      {% else %}
+        <img src="{% static 'img/default-avatar.png' %}" class="profile-pic-lg" alt="Default">
+      {% endif %}
+    </div>
+
+    <h2>{{ profile_user.first_name }} {{ profile_user.last_name }}</h2>
+    <p><strong>Username:</strong> {{ profile_user.username }}</p>
+    <p><strong>Email:</strong> {{ profile_user.email }}</p>
+    <p><strong>Role:</strong> {{ profile_user.role }}</p>
+
+    <!-- Edit Form -->
+    <form method="post" enctype="multipart/form-data" class="profile-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn-save">💾 Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<style>
+.profile-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+.profile-card {
+  background: #fff;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  width: 400px;
+  text-align: center;
+}
+.profile-pic-lg {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #4a90e2;
+  margin-bottom: 15px;
+}
+.profile-form {
+  margin-top: 20px;
+  text-align: left;
+}
+.profile-form input, .profile-form select {
+  width: 100%;
+  margin-bottom: 15px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.btn-save {
+  background: linear-gradient(90deg, #6a11cb, #2575fc);
+  color: #fff;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.btn-save:hover {
+  opacity: 0.9;
+}
+</style>
+{% endblock %}

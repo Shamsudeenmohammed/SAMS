@@ -1,0 +1,126 @@
+{% extends "accounts/base_dashboard.html" %}
+
+{% block content %}
+
+<div class="records-container">
+  <div class="records-header">
+    <h2>📖 All Attendance Records</h2>
+    <p class="subtitle">Below is a complete history of attendance records you have taken.</p>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="attendance-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Classroom</th>
+          <th>Subject</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in attendance_records %}
+          <tr>
+            <td>{{ record.student.user.get_full_name }}</td>
+            <td>{{ record.session.classroom.name }}</td>
+            <td>{{ record.session.subject.name }}</td>
+            <td>{{ record.session.date|date:"M d, Y" }}</td>
+            <td>
+              <span class="badge status-{{ record.status|lower }}">
+                {{ record.get_status_display }}
+              </span>
+            </td>
+            <td>{{ record.comment|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="empty">⚠️ No attendance records found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+/* Container */
+.records-container {
+  background: #fff;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  margin-top: 1rem;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* Header */
+.records-header {
+  margin-bottom: 1.5rem;
+}
+.records-header h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #3498db, #9b59b6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.records-header .subtitle {
+  color: #7f8c8d;
+  font-size: 0.95rem;
+}
+
+/* Table */
+.table-wrapper {
+  overflow-x: auto;
+}
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.attendance-table th {
+  text-align: left;
+  padding: 12px 14px;
+  background: #f4f6f9;
+  color: #2c3e50;
+  font-weight: 600;
+}
+.attendance-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #ececec;
+  color: #34495e;
+}
+.attendance-table tbody tr:hover {
+  background: #f9fbff;
+  transition: background 0.2s ease;
+}
+.attendance-table .empty {
+  text-align: center;
+  color: #999;
+  font-style: italic;
+}
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.status-present { background: #d4f7dc; color: #27ae60; }
+.status-absent { background: #fde2e2; color: #e74c3c; }
+.status-late { background: #fff6da; color: #e67e22; }
+.status-excused { background: #eaf3fd; color: #2980b9; }
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% endblock %}

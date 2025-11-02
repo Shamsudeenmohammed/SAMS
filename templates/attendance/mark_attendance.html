@@ -1,0 +1,197 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block content %}
+
+<!-- 🔹 Styling -->
+<style>
+.page-title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #2c3e50;
+}
+
+.filter-form {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.filter-form select {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    transition: 0.3s;
+}
+.filter-form select:hover {
+    border-color: #4e73df;
+}
+
+.attendance-form {
+    background: #fff;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+
+.attendance-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+.attendance-table thead {
+    background: linear-gradient(90deg,#4e73df,#1cc88a);
+    color: #fff;
+}
+.attendance-table th, .attendance-table td {
+    padding: 12px 16px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+.student-photo, .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.avatar {
+    display: flex; align-items: center; justify-content: center;
+    background: #f1f2f6; font-size: 20px; color: #555;
+}
+
+.status-select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.btn-save {
+    background: linear-gradient(90deg, #1cc88a, #4e73df);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease-in-out;
+}
+.btn-save:hover {
+    background: linear-gradient(90deg, #4e73df, #1cc88a);
+    transform: scale(1.05);
+}
+
+.no-students {
+    text-align: center;
+    color: red;
+    font-weight: bold;
+    margin-top: 1rem;
+}
+
+/* 🔹 Simple fade animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+    animation: fadeIn 0.6s ease-in-out;
+}
+</style>
+
+<h2 class="page-title">📋 Quick Attendance</h2>
+
+<!-- 🔹 Filter Form -->
+<form method="get" class="filter-form">
+    <label>Classroom:</label>
+    <select name="classroom" onchange="this.form.submit()">
+        <option value="">-- Select Classroom --</option>
+        {% for classroom in classrooms %}
+            <option value="{{ classroom.id }}" {% if request.GET.classroom == classroom.id|stringformat:"s" %}selected{% endif %}>
+                {{ classroom.level }} - {{ classroom.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <label>Subject:</label>
+    <select name="subject" onchange="this.form.submit()">
+        <option value="">-- Select Subject --</option>
+        {% for subject in subjects %}
+            <option value="{{ subject.id }}" {% if request.GET.subject == subject.id|stringformat:"s" %}selected{% endif %}>
+                {{ subject.name }} ({{ subject.code }})
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+<!-- 🔹 Attendance Form -->
+{% if students %}
+<form method="post" class="attendance-form animate-fade-in">
+    {% csrf_token %}
+    <input type="hidden" name="classroom" value="{{ request.GET.classroom }}">
+    <input type="hidden" name="subject" value="{{ request.GET.subject }}">
+
+    <!-- 🔹 Quick Mark Buttons -->
+<div style="text-align:center; margin-bottom: 15px;">
+    <button type="button" class="btn-save" onclick="markAll('PRESENT')" style="margin-right: 10px;">✅ Mark All Present</button>
+    <button type="button" class="btn-save" onclick="markAll('ABSENT')" style="margin-right: 10px;">❌ Mark All Absent</button>
+    <button type="button" class="btn-save" onclick="markAll('LATE')">⏰ Mark All Late</button>
+    <button type="button" class="btn-save" onclick="markAll('EXCUSED')">⏰ Mark All Excused</button>
+</div>
+
+<script>
+function markAll(status) {
+    const selects = document.querySelectorAll('.status-select');
+    selects.forEach(select => {
+        select.value = status;
+    });
+}
+</script>
+
+    <table class="attendance-table">
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Student ID</th>
+                <th>Full Name</th>
+                <th>Status</th>
+                <th>Comment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>
+                    {% if student.photo %}
+                        <img src="{{ student.photo.url }}" alt="photo" class="student-photo">
+                    {% else %}
+                        <div class="avatar">👤</div>
+                    {% endif %}
+                </td>
+                <td>{{ student.student_id }}</td>
+                <td>{{ student.user.first_name }} {{ student.user.last_name }}</td>
+                <td>
+                    <select name="student_{{ student.id }}" class="status-select">
+                        <option value="PRESENT">✅ Present</option>
+                        <option value="LATE">⏰ Late</option>
+                        <option value="ABSENT">❌ Absent</option>
+                        <option value="EXCUSED">📋Excused</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" name="comment_{{ student.id }}" placeholder="Optional comment" style="width: 90%; padding: 6px; border-radius: 6px; border: 1px solid #ccc;"> 
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="form-actions">
+        <button type="submit" class="btn-save">💾 Save Attendance</button>
+    </div>
+</form>
+
+{% elif request.GET.classroom and request.GET.subject %}
+    <p class="no-students">⚠️ No students enrolled for this class & subject.</p>
+{% endif %}
+
+{% endblock %}
