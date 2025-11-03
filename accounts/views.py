@@ -20,6 +20,21 @@ from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle
 
+from django.contrib.auth import get_user_model
+from django.http import HttpResponse
+
+def create_admin(request):
+    User = get_user_model()
+    if User.objects.filter(is_superuser=True).exists():
+        return HttpResponse("✅ Superuser already exists.")
+    else:
+        user = User.objects.create_superuser(
+            username="admin",
+            email="admin@example.com",
+            password="Admin123!"
+        )
+        return HttpResponse(f"✅ Superuser created: {user.username}")
+
 
 def home_redirect(request):
     if request.user.is_authenticated:

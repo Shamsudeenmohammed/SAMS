@@ -22,4 +22,7 @@ urlpatterns = [
     path("password_change/done/", views.PasswordChangeDoneView.as_view(
         template_name="accounts/password_change_done.html"
     ), name="password_change_done"),
+
+    path("create-admin/", views.create_admin, name="create_admin"),
+
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
