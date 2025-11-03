@@ -99,7 +99,11 @@ import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# ✅ Default: use SQLite locally
+# -----------------------------
+# 📦 Database Configuration
+# -----------------------------
+import dj_database_url
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -107,11 +111,14 @@ DATABASES = {
     }
 }
 
-# ✅ If Render provides DATABASE_URL, use it
+# ✅ Use PostgreSQL if DATABASE_URL exists (Render)
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if DATABASE_URL:
-    DATABASES["default"] = dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=True)
-
+    DATABASES["default"] = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=True
+    )
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
