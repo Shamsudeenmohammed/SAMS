@@ -53,7 +53,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='attendancesession',
             name='end_time',
-            field=models.TimeField(default=0),
+            field=models.TimeField(default="15:00:00"),
             preserve_default=False,
         ),
         migrations.AlterField(
@@ -64,7 +64,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='attendancesession',
             name='start_time',
-            field=models.TimeField(default=0),
+            field=models.TimeField(default="08:00:00"),
             preserve_default=False,
         ),
         migrations.AlterField(
